@@ -64,7 +64,45 @@ hardware-integration/
 | **5** | **Test & Simulate** | Runs existing tests plus new unit/simulator tests covering connect failure, timeout, mid-stream disconnect, reconnect, and shutdown. |
 | **6** | **Validate & Handoff** | Audits build health, hardcoded endpoints, and deployment requirements in `validation-report.md` (separating simulated vs. physical tests). |
 | **7** | **Archive & Update** | Runs `hardware-reference-builder` (**Mode C**) to archive reports under `references/integrations/<device-slug>/`, update `known-issues.md`, and register the driver in `codebase-architecture.md`. |
+---
 
+```mermaid
+flowchart TD
+    Start([Start: New Hardware Integration]) --> P0{Phase 0: Bootstrap References<br/>Refs Calibrated & Device Specs Exist?}
+    
+    P0 -- No: Uncalibrated Codebase --> ModeA[hardware-reference-builder<br/>Mode A: Codebase Calibration]
+    P0 -- No: Missing Device Specs --> ModeB[hardware-reference-builder<br/>Mode B: Hardware Spec Extraction]
+    ModeA --> RefArch[(references/codebase-architecture.md)]
+    ModeB --> RefHW[(references/hardware/device-slug/)]
+    RefArch --> P0
+    RefHW --> P0
+
+    P0 -- Yes --> P1[Phase 1: Discover<br/>Inspect Repo, DI & Past Archives]
+    RefArch -.-> P1
+    RefInt[(references/integrations/)] -.-> P1
+    P1 --> Out1([discovery-report.md])
+
+    Out1 --> P2[Phase 2: Analyze Hardware<br/>Verify Protocol, SDK, Timing & Quirks]
+    RefHW -.-> P2
+    RefTrans[(references/transports/)] -.-> P2
+
+    P2 --> P3[Phase 3: Design Integration<br/>Adapter Boundaries, Concurrency & Config]
+    P3 --> Out3([integration-plan.md])
+    Out3 --> Gate3{Ambiguities or<br/>Core Impact?}
+    Gate3 -- Yes --> UserSignOff([User Confirmation])
+    UserSignOff --> P4
+    Gate3 -- No --> P4
+
+    P4[Phase 4: Implement<br/>Isolated Adapter, Config & DI Wiring] --> P5[Phase 5: Test & Simulate<br/>Existing Suite + Disconnect/Timeout/Reconnect]
+    P5 --> P6[Phase 6: Validate & Handoff<br/>Audit Build, Hardcoded Endpoints & Deps]
+    P6 --> Out6([validation-report.md])
+
+    Out6 --> P7[Phase 7: Archive & Reference Update<br/>hardware-reference-builder: Mode C]
+    P7 --> RefInt
+    P7 --> RefHW
+    P7 --> RefArch
+    P7 --> End([End: Closed-Loop Reference Updated])
+```
 ---
 
 ## Sub-Skill: `hardware-reference-builder`
