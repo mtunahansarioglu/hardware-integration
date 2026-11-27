@@ -1,4 +1,4 @@
-```markdown
+
 # Hardware Integration Skill
 
 An end-to-end, closed-loop agentic skill framework for integrating new hardware devices into an existing codebase with minimal architectural disruption.
