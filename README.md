@@ -1,3 +1,4 @@
+```markdown
 # Hardware Integration Skill
 
 An end-to-end, closed-loop agentic skill framework for integrating new hardware devices into an existing codebase with minimal architectural disruption.
@@ -46,3 +47,76 @@ hardware-integration/
 └── scripts/
     ├── inspect-project.sh                    # Scans project files, configs & transport keywords
     └── validate-integration.sh               # Checks git diff & scans for hardcoded ports/IPs
+
+```
+
+---
+
+## Closed-Loop Workflow (Phases 0–7)
+
+| Phase | Name | Purpose & Key Output |
+| --- | --- | --- |
+| **0** | **Bootstrap References** | Runs `hardware-reference-builder` if `codebase-architecture.md` is uncalibrated (**Mode A**) or target hardware specs are missing (**Mode B**). |
+| **1** | **Discover** | Inspects entry points, DI, existing device abstractions, and past archives in `references/integrations/`. Outputs `discovery-report.md`. |
+| **2** | **Analyze Hardware** | Verifies transport parameters, framing, timeouts, SDK signatures, and quirks against `references/hardware/<device-slug>/`. |
+| **3** | **Design Integration** | Maps adapter boundaries, concurrency locking, error recovery, and config schema into `integration-plan.md`. Pauses for user sign-off on ambiguities. |
+| **4** | **Implement** | Writes isolated adapter/protocol code, configuration options, and DI registrations with deterministic resource disposal. |
+| **5** | **Test & Simulate** | Runs existing tests plus new unit/simulator tests covering connect failure, timeout, mid-stream disconnect, reconnect, and shutdown. |
+| **6** | **Validate & Handoff** | Audits build health, hardcoded endpoints, and deployment requirements in `validation-report.md` (separating simulated vs. physical tests). |
+| **7** | **Archive & Update** | Runs `hardware-reference-builder` (**Mode C**) to archive reports under `references/integrations/<device-slug>/`, update `known-issues.md`, and register the driver in `codebase-architecture.md`. |
+
+---
+
+## Sub-Skill: `hardware-reference-builder`
+
+`skills/hardware-reference-builder/SKILL.md` manages all project and device reference files across three distinct modes:
+
+### Mode A: Codebase Calibration
+
+* **When to run:** Once when repository access is available, or whenever core project architecture changes.
+* **Inputs:** Existing repository files and canonical hardware integration examples.
+* **Outputs:** Populates `references/codebase-architecture.md` (using `templates/codebase-architecture-template.md`) with exact folder paths, required interfaces, DI registration patterns, background worker conventions, and build/test CLI commands.
+
+### Mode B: Hardware Spec Extraction
+
+* **When to run:** Before integrating a new device (can be executed even without codebase access).
+* **Inputs:** Vendor datasheets, protocol manuals, C/C++ header files, or verified SDK wrapper code.
+* **Outputs:** Creates `references/hardware/<device-slug>/` from `_template/` and populates `device-overview.md`, `protocol-spec.md`, `sdk-reference.md`, and `known-issues.md`. Missing parameters are explicitly flagged as `UNKNOWN - REQUIRES VERIFICATION` rather than guessed.
+
+### Mode C: Post-Integration Archival
+
+* **When to run:** Automatically at **Phase 7** after **Phase 6** validation passes.
+* **Inputs:** Finalized `discovery-report.md`, `integration-plan.md`, `validation-report.md`, and implementation lessons learned.
+* **Outputs:**
+1. Archives all reports plus `integration-summary.md` under `references/integrations/<device-slug>/`.
+2. Appends newly discovered timing delays, driver bugs, or workarounds to `references/hardware/<device-slug>/known-issues.md`.
+3. Registers the new adapter, DI wiring, and test suite in `references/codebase-architecture.md` under **Canonical Reference Integrations** so future devices of the same transport type reuse it as a template.
+
+
+
+---
+
+## Getting Started
+
+### 1. Installation
+
+Copy the `hardware-integration/` folder into your AI coding agent's skills directory (e.g., `.claude/skills/`, `.cursor/skills/`, or your global skills folder).
+
+### 2. Mode A — Calibrate Your Codebase (When Repo Access Is Available)
+
+Prompt your agent:
+
+> *"Run `hardware-reference-builder` in Mode A to calibrate `references/codebase-architecture.md` from this repository."*
+
+### 3. Mode B — Extract Hardware Specs (Works With or Without Repo Access)
+
+Provide vendor PDFs, protocol tables, or SDK headers and prompt:
+
+> *"Run `hardware-reference-builder` in Mode B for `<device-slug>` using these vendor documents."*
+
+### 4. Run Full Integration (Includes Automatic Mode C Archival in Phase 7)
+
+Prompt your agent:
+
+> *"Integrate `<Device Name>` into the codebase using the `hardware-integration` skill."*
+> 
